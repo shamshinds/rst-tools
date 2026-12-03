@@ -2,7 +2,9 @@ import * as vscode from 'vscode';
 import * as fs from 'fs';
 import * as path from 'path';
 
+import { browseDocCommand, browseDocLabel } from '../doc/docFilePicker';
 import { discoverProjects } from '../doc/projectRegistry';
+import { findRoleTarget } from '../parsing/rstRole';
 import { getEffectiveFilePath } from '../utils/contextResolver';
 import { resolveWorkspaceRoot } from '../utils/workspaceResolver';
 
@@ -22,30 +24,6 @@ function normalizeQuery(q: string): string {
  return q.replace(/^(\.\.\/)+/, '').toLowerCase();
 }
 
-function getDocPathRange(
- document: vscode.TextDocument,
- position: vscode.Position
-): vscode.Range | null {
- const line = document.lineAt(position.line).text;
- const anchor = ':doc:`';
-
- const idx = line.lastIndexOf(anchor, position.character);
- if (idx === -1) return null;
-
- const start = idx + anchor.length;
- const raw = line.slice(start, position.character);
-
- const lt = raw.lastIndexOf('<');
- if (lt !== -1) {
-  return new vscode.Range(
-   new vscode.Position(position.line, start + lt + 1),
-   position
-  );
- }
-
- return new vscode.Range(new vscode.Position(position.line, start), position);
-}
-
 function getFsDirFromTyped(typed: string): string {
  if (!typed) return '.';
  const idx = typed.lastIndexOf('/');
@@ -58,27 +36,44 @@ function getInsertBase(typed: string): string {
  return typed.slice(0, typed.lastIndexOf('/') + 1);
 }
 
+function readDirectory(directory: string): fs.Dirent[] {
+ try {
+  return fs.readdirSync(directory, { withFileTypes: true });
+ } catch {
+  return [];
+ }
+}
+
 export function registerDocCompletionProvider(context: vscode.ExtensionContext) {
  const provider = vscode.languages.registerCompletionItemProvider(
   { language: 'restructuredtext', scheme: 'file' },
   {
    provideCompletionItems(doc, pos) {
-    const range = getDocPathRange(doc, pos);
-    if (!range) return;
+    const target = findRoleTarget(doc.lineAt(pos.line).text, pos.character, 'doc');
+    if (!target) {
+     return;
+    }
+    const range = new vscode.Range(new vscode.Position(pos.line, target.start), pos);
+    const browse = new vscode.CompletionItem(browseDocLabel, vscode.CompletionItemKind.Folder);
+    browse.range = new vscode.Range(pos, pos);
+    browse.insertText = '';
+    browse.sortText = '!browse';
+    browse.command = { command: browseDocCommand, title: browseDocLabel };
+    const items = [browse];
 
-    const typed = doc.getText(range);
+    const typed = target.query;
     const effectivePath = getEffectiveFilePath(doc);
     const rawQuery = getQuerySegment(typed);
     const query = normalizeQuery(rawQuery);
     const workspaceRoot = resolveWorkspaceRoot(effectivePath, doc);
-    if (!workspaceRoot) return;
+    if (!workspaceRoot) {
+     return new vscode.CompletionList(items, true);
+    }
 
     /* ------------------- PROJECT ID ------------------- */
 
-    if (!typed.includes(':') && !typed.includes('/') && !typed.includes('.')) {
+    if (/^[a-z0-9_-]*$/i.test(typed)) {
      const allProjects = discoverProjects(workspaceRoot);
-     const items: vscode.CompletionItem[] = [];
-
      for (const { id } of [...allProjects].sort((a, b) => a.id.localeCompare(b.id))) {
       if (typed && !id.toLowerCase().startsWith(typed.toLowerCase())) continue;
 
@@ -90,9 +85,7 @@ export function registerDocCompletionProvider(context: vscode.ExtensionContext) 
       items.push(item);
      }
 
-     if (/^[a-z0-9_-]*$/i.test(typed)) {
-      return new vscode.CompletionList(items, true);
-     }
+     return new vscode.CompletionList(items, true);
     }
 
     /* ------------------- EXTERNAL ------------------- */
@@ -101,16 +94,14 @@ export function registerDocCompletionProvider(context: vscode.ExtensionContext) 
      const [projectId, rest = ''] = typed.split(':', 2);
 
      const project = discoverProjects(workspaceRoot).find(p => p.id === projectId);
-     if (!project) return;
+     if (!project) {
+      return new vscode.CompletionList(items, true);
+     }
 
      const fsDir = path.resolve(project.root, getFsDirFromTyped(rest));
-     if (!fs.existsSync(fsDir)) return [];
-
      const insertBase = getInsertBase(rest);
      const localQuery = normalizeQuery(getQuerySegment(rest));
-     const items: vscode.CompletionItem[] = [];
-
-     for (const entry of fs.readdirSync(fsDir, { withFileTypes: true })) {
+     for (const entry of readDirectory(fsDir)) {
       const name = entry.name;
       const base = stripRstExt(name);
 
@@ -141,12 +132,8 @@ export function registerDocCompletionProvider(context: vscode.ExtensionContext) 
 
     const baseDir = path.dirname(doc.fileName);
     const fsDir = path.resolve(baseDir, getFsDirFromTyped(typed));
-    if (!fs.existsSync(fsDir)) return [];
-
     const insertBase = getInsertBase(typed);
-    const items: vscode.CompletionItem[] = [];
-
-    for (const entry of fs.readdirSync(fsDir, { withFileTypes: true })) {
+    for (const entry of readDirectory(fsDir)) {
      const name = entry.name;
      const base = stripRstExt(name);
 
@@ -173,7 +160,7 @@ export function registerDocCompletionProvider(context: vscode.ExtensionContext) 
     return new vscode.CompletionList(items, false);
    }
   },
-  '/', '.', ':'
+  '/', '.', ':', '`', '<'
  );
 
  context.subscriptions.push(provider);

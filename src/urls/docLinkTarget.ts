@@ -1,7 +1,6 @@
 import * as vscode from 'vscode';
-import * as path from 'path';
 
-import { discoverProjects } from '../doc/projectRegistry';
+import { discoverProjects, findContainingProject } from '../doc/projectRegistry';
 import { DocUrlParts, buildRelativeDocPath } from '../doc/urlToDoc';
 import { resolveWorkspaceRoot } from '../utils/workspaceResolver';
 
@@ -13,12 +12,6 @@ export interface DocTargetResult {
  target: string;
  /** Сообщение, которое стоит показать автору, если цель не проверена. */
  warning?: string;
-}
-
-/** Лежит ли файл внутри каталога. */
-function isInside(filePath: string, dir: string): boolean {
- const relative = path.relative(dir, filePath);
- return !!relative && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
 /**
@@ -35,12 +28,7 @@ function findCurrentProject(
  const workspaceRoot = resolveWorkspaceRoot(effectivePath, doc);
  if (!workspaceRoot) return null;
 
- const filePath = path.normalize(effectivePath);
-
- // Самый глубокий подходящий раздел — на случай вложенных корней.
- return discoverProjects(workspaceRoot)
-  .filter(p => isInside(filePath, path.normalize(p.root)))
-  .sort((a, b) => b.root.length - a.root.length)[0] ?? null;
+ return findContainingProject(effectivePath, discoverProjects(workspaceRoot)) ?? null;
 }
 
 /**

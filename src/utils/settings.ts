@@ -3,6 +3,12 @@ import * as vscode from 'vscode';
 const DEFAULT_PROJECTS_ROOTS = ['source/ru/ru'];
 const DEFAULT_DOCS_BASE_URLS = ['https://cloud.ru/docs/'];
 const DEFAULT_FILTER_TAGS = ['public', 'private'];
+const DEFAULT_REDIRECTS_CONFIG_DIR = 'source/ru/ru';
+
+export function getRedirectsConfigDir(resource?: vscode.Uri): string {
+ return vscode.workspace.getConfiguration('rstTools', resource)
+  .get<string>('redirectsConfigDir', DEFAULT_REDIRECTS_CONFIG_DIR).trim() || DEFAULT_REDIRECTS_CONFIG_DIR;
+}
 
 /**
  * Списки сегментов пути от корня workspace до каталогов с проектами документации.

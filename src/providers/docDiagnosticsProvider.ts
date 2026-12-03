@@ -45,7 +45,7 @@ export function registerDocDiagnosticsProvider(context: vscode.ExtensionContext)
     if (!project) {
      diagnostics.push(new vscode.Diagnostic(
       range,
-      `❌ Проект "${projectId}" не найден в ${getProjectsRootLabel()}`,
+      `Проект "${projectId}" не найден в ${getProjectsRootLabel()}`,
       vscode.DiagnosticSeverity.Error
      ));
      continue;
@@ -55,7 +55,7 @@ export function registerDocDiagnosticsProvider(context: vscode.ExtensionContext)
     if (!fs.existsSync(target) || !fs.statSync(target).isFile()) {
      diagnostics.push(new vscode.Diagnostic(
       range,
-      `❌ Файл не найден: ${projectId}:${relPath}`,
+      `Файл не найден: ${projectId}:${relPath}`,
       vscode.DiagnosticSeverity.Error
      ));
     }
@@ -66,7 +66,7 @@ export function registerDocDiagnosticsProvider(context: vscode.ExtensionContext)
    if (!fs.existsSync(localTarget) || !fs.statSync(localTarget).isFile()) {
     diagnostics.push(new vscode.Diagnostic(
      range,
-     `❌ Файл не найден: ${normalized}`,
+     `Файл не найден: ${normalized}`,
      vscode.DiagnosticSeverity.Error
     ));
    }

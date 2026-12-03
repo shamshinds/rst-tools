@@ -5,6 +5,7 @@ import { registerDiagnosticsProvider } from './providers/diagnosticsProvider';
 import { registerDefinitionProvider } from './providers/definitionProvider';
 import { registerDocCompletionProvider } from './providers/docCompletionProvider';
 import { registerDocDiagnosticsProvider } from './providers/docDiagnosticsProvider';
+import { registerDocFilePicker } from './doc/docFilePicker';
 import { registerDocDefinitionProvider } from './providers/docDefinitionProvider';
 import { registerDocLinkProvider } from './providers/docLinkProvider';
 import { registerImagePreviewCommand } from './images/previewCommand';
@@ -22,6 +23,11 @@ import { registerInsertDocLinkCommand } from './urls/insertDocLinkCommand';
 import { registerInsertExternalLinkCommand } from './urls/insertExternalLinkCommand';
 import { registerMaskUuidCommand } from './uuid/maskUuidCommand';
 import { registerFilterPreviewCommand } from './filter/filterPreviewCommand';
+import { registerRefCommands } from './ref/refCommands';
+import { registerRefNavigation } from './ref/refNavigation';
+import { registerRefDiagnostics } from './ref/refDiagnostics';
+import { registerRedirectManager } from './redirects/redirectManager';
+import { registerRedirectDiagnostics } from './redirects/redirectDiagnostics';
 
 export function activate(context: vscode.ExtensionContext) {
  console.log('[RST] Extension activated');
@@ -35,9 +41,15 @@ export function activate(context: vscode.ExtensionContext) {
  
  registerDocCompletionProvider(context);
  registerDocDiagnosticsProvider(context);
+ registerDocFilePicker(context);
  registerDocDefinitionProvider(context);
  registerDocHoverProvider(context);
  registerDocLinkProvider(context);
+ registerRefCommands(context);
+ registerRefNavigation(context);
+ registerRefDiagnostics(context);
+ registerRedirectManager(context);
+ registerRedirectDiagnostics(context);
 
  registerIncludeSnippetHoverProvider(context);
  registerIncludeSnippetDiagnosticsProvider(context);

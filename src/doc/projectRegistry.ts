@@ -9,6 +9,13 @@ export interface ProjectInfo {
  confPath: string | null;
 }
 
+export function findContainingProject(filePath: string, projects: ProjectInfo[]): ProjectInfo | undefined {
+ return projects.filter(({ root }) => {
+  const relative = path.relative(root, filePath);
+  return relative && relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative);
+ }).sort((a, b) => b.root.length - a.root.length)[0];
+}
+
 interface SectionInfo {
  isSection: boolean;
  confPath: string | null;

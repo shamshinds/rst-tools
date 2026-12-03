@@ -17,6 +17,7 @@ interface Replacement {
  range: vscode.Range;
  text: string;
  warning?: string;
+ suggestTarget?: boolean;
 }
 
 /**
@@ -68,7 +69,8 @@ async function planReplacement(
   return {
    range: selection,
    text: wrapInDocRole(PLACEHOLDER_DOC_TARGET, label),
-   warning
+  warning,
+  suggestTarget: true
   };
  }
 
@@ -108,6 +110,7 @@ export function registerInsertDocLinkCommand(context: vscode.ExtensionContext) {
    return;
   }
 
+  const offset = editor.document.offsetAt(plan.range.start);
   const applied = await editor.edit(edit => edit.replace(plan.range, plan.text));
   if (!applied) {
    vscode.window.showErrorMessage('Не удалось вставить ссылку');
@@ -116,6 +119,12 @@ export function registerInsertDocLinkCommand(context: vscode.ExtensionContext) {
 
   if (plan.warning) {
    vscode.window.showWarningMessage(plan.warning);
+  }
+
+  if (plan.suggestTarget) {
+   const position = editor.document.positionAt(offset + plan.text.length - '>`'.length);
+   editor.selection = new vscode.Selection(position, position);
+   await vscode.commands.executeCommand('editor.action.triggerSuggest');
   }
  });
 
