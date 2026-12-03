@@ -5,3 +5,4 @@ node_modules
 *.vsix
 .thumbs
 CLAUDE.md
+AGENTS.md
