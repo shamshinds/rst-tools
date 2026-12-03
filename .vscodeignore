@@ -21,7 +21,7 @@ out/test/**
 .gitignore
 .github/**
 CLAUDE.md
-CHANGELOG.md
+AGENTS.md
 vsc-extension-quickstart.md
 
 # Собранные пакеты

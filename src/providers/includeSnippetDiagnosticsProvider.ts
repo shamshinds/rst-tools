@@ -31,7 +31,7 @@ export function registerIncludeSnippetDiagnosticsProvider(context: vscode.Extens
    if (!fs.existsSync(s.includeFileAbs)) {
     diagnostics.push(new vscode.Diagnostic(
      range,
-     `❌ Файл не найден: ${s.includeFileAbs}`,
+     `Файл не найден: ${s.includeFileAbs}`,
      vscode.DiagnosticSeverity.Error
     ));
     continue;

@@ -3,7 +3,7 @@
   "displayName": "rst-tools",
   "publisher": "dsshamshin",
   "description": "tools for restructuredtext markup",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "engines": {
     "vscode": "^1.105.0"
   },
@@ -23,6 +23,18 @@
       {
         "command": "rstTools.insertDocLink",
         "title": "RST Tools: Вставить ссылку doc"
+      },
+      {
+        "command": "rstTools.insertRefLink",
+        "title": "RST Tools: Обернуть выделение в ссылку ref"
+      },
+      {
+        "command": "rstTools.generateRefAnchor",
+        "title": "RST Tools: Создать якорь для заголовка"
+      },
+      {
+        "command": "rstTools.manageRedirects",
+        "title": "RST Tools: Управлять редиректами"
       },
       {
         "command": "rstTools.insertExternalLink",
@@ -57,6 +69,24 @@
         "when": "editorTextFocus && editorLangId == restructuredtext"
       },
       {
+        "command": "rstTools.insertRefLink",
+        "key": "ctrl+shift+r",
+        "mac": "cmd+shift+r",
+        "when": "editorTextFocus && editorLangId == restructuredtext && editorHasSelection && !editorReadonly"
+      },
+      {
+        "command": "rstTools.generateRefAnchor",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a",
+        "when": "editorTextFocus && editorLangId == restructuredtext && resourceScheme == file && !editorReadonly"
+      },
+      {
+        "command": "rstTools.manageRedirects",
+        "key": "ctrl+shift+9",
+        "mac": "cmd+shift+9",
+        "when": "editorTextFocus && resourceScheme == file && (editorLangId == restructuredtext || resourceFilename == conf.py)"
+      },
+      {
         "command": "rstTools.maskUuids",
         "key": "ctrl+shift+u",
         "mac": "cmd+shift+u",
@@ -81,6 +111,12 @@
             "source/ru/ru"
           ],
           "description": "Пути от корня workspace до каталогов с проектами документации (разделитель — \"/\"). Можно указать несколько каталогов."
+        },
+        "rstTools.redirectsConfigDir": {
+          "type": "string",
+          "default": "source/ru/ru",
+          "scope": "resource",
+          "description": "Каталог с общим conf.py и параметром redirects. Путь от корня рабочей области или абсолютный путь."
         },
         "rstTools.highlightVariables": {
           "type": "boolean",
